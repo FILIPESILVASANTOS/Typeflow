@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101719">
+  <meta name="description" content="Typeflow — teste sua velocidade de digitação, acompanhe seu WPM e evolua a cada sessão.">
+  <title>Typeflow — Typing speed test</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <script src="assets/js/app.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="./" aria-label="Typeflow início"><span class="brand-mark">t</span><span>typeflow<span class="brand-dot">.</span></span></a>
+      <nav class="nav-links" aria-label="Navegação principal">
+        <button class="nav-link active" data-view="test"> <span class="nav-icon">⌨</span> Teste</button>
+        <button class="nav-link" data-view="history"><span class="nav-icon">◷</span> Histórico</button>
+      </nav>
+      <div class="top-actions">
+        <button class="icon-button" id="themeToggle" aria-label="Alternar tema" title="Alternar tema">◐</button>
+        <a class="github-link" href="https://github.com/FILIPESILVASANTOS/Typeflow" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+      </div>
+    </header>
+
+    <main>
+      <section id="testView" class="view">
+        <div class="welcome">
+          <div class="eyebrow"><span class="pulse"></span> YOUR DAILY TYPING PRACTICE</div>
+          <h1>Encontre seu <span>ritmo.</span></h1>
+          <p>Menos erros. Mais velocidade. Um toque de cada vez.</p>
+        </div>
+
+        <section class="test-panel" aria-label="Teste de digitação">
+          <div class="mode-row">
+            <div class="mode-tabs" role="group" aria-label="Modo de teste">
+              <button class="mode-btn active" data-mode="time">Tempo</button>
+              <button class="mode-btn" data-mode="words">Palavras</button>
+              <button class="mode-btn" data-mode="zen">Zen</button>
+              <button class="mode-btn" data-mode="custom">Personalizado</button>
+            </div>
+            <div class="settings-row">
+              <label class="setting-select"><span>◷</span><select id="duration" aria-label="Duração"><option value="15">15s</option><option value="30" selected>30s</option><option value="60">60s</option><option value="120">120s</option></select></label>
+              <label class="setting-select"><span>≡</span><select id="wordCount" aria-label="Quantidade de palavras"><option value="25">25 palavras</option><option value="50" selected>50 palavras</option><option value="100">100 palavras</option></select></label>
+              <label class="toggle-setting"><input type="checkbox" id="punctuation"><span> Pontuação</span></label>
+              <label class="toggle-setting"><input type="checkbox" id="numbers"><span> Números</span></label>
+            </div>
+          </div>
+
+          <div class="stats-strip">
+            <div class="stat"><span class="stat-label">WPM</span><strong id="liveWpm">0</strong></div>
+            <div class="stat"><span class="stat-label">PRECISÃO</span><strong id="liveAccuracy">100<span class="unit">%</span></strong></div>
+            <div class="stat"><span class="stat-label">TEMPO</span><strong id="liveTimer">30<span class="unit">s</span></strong></div>
+            <div class="stat"><span class="stat-label">CARACTERES</span><strong id="liveChars">0/0</strong></div>
+          </div>
+
+          <div class="typing-wrap" id="typingWrap">
+            <div id="typingText" class="typing-text" aria-hidden="true"></div>
+            <textarea id="typingInput" class="typing-input" aria-label="Digite o texto exibido acima" autocomplete="off" autocapitalize="off" spellcheck="false" autofocus></textarea>
+            <div class="typing-overlay" id="typingOverlay"><span>Comece a digitar para iniciar</span><kbd>ou clique aqui</kbd></div>
+          </div>
+          <div class="test-footer">
+            <div class="test-hints"><span><kbd>tab</kbd> + <kbd>enter</kbd> reiniciar</span><span><kbd>esc</kbd> parar</span></div>
+            <button id="restartBtn" class="restart-button" aria-label="Reiniciar teste" title="Reiniciar (Tab + Enter)">↻ <span>Reiniciar</span></button>
+          </div>
+        </section>
+
+        <section class="custom-box hidden" id="customBox">
+          <label for="customText">Seu texto personalizado</label>
+          <textarea id="customText" rows="3" placeholder="Cole ou escreva aqui o texto que deseja praticar..."></textarea>
+          <button class="primary-button" id="applyCustom">Aplicar texto</button>
+        </section>
+
+        <section class="result-panel hidden" id="resultPanel" aria-live="polite">
+          <div class="result-heading"><div><div class="eyebrow">TESTE CONCLUÍDO</div><h2>Bom trabalho<span>!</span></h2></div><button id="resultAgain" class="primary-button">Tentar novamente ↗</button></div>
+          <div class="result-grid">
+            <div class="result-card featured"><span>VELOCIDADE</span><strong id="resultWpm">0</strong><small>palavras por minuto</small></div>
+            <div class="result-card"><span>PRECISÃO</span><strong id="resultAccuracy">0%</strong></div>
+            <div class="result-card"><span>RAW WPM</span><strong id="resultRaw">0</strong></div>
+            <div class="result-card"><span>CARACTERES</span><strong id="resultChars">0</strong></div>
+          </div>
+          <div class="chart-card"><div class="chart-title">Ritmo durante o teste <span>WPM</span></div><canvas id="wpmChart" height="150" aria-label="Gráfico de velocidade durante o teste"></canvas></div>
+        </section>
+        <footer class="page-footer">Feito para praticar. <span>Desenvolvido com foco, código e café.</span></footer>
+      </section>
+
+      <section id="historyView" class="view hidden">
+        <div class="welcome history-welcome"><div class="eyebrow">SEU PROGRESSO</div><h1>Histórico<span>.</span></h1><p>Cada sessão é um passo à frente.</p></div>
+        <div class="history-summary" id="historySummary"></div>
+        <div class="history-card"><div class="history-title"><h2>Últimas sessões</h2><button id="clearHistory" class="text-button">Limpar histórico</button></div><div id="historyList" class="history-list"></div></div>
+      </section>
+    </main>
+  </div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
