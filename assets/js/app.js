@@ -101,8 +101,9 @@ function tick(){
 function finish(){
  if(finished)return;
  if(!started){showToast("Digite pelo menos um caractere para concluir o teste.");return;}
+ const seconds=Math.max(elapsedSeconds(),0.1);
  finished=true;started=false;clearInterval(timerId);timerId=null;input.disabled=true;
- const seconds=Math.max(elapsedSeconds(),0.1),c=counts(),raw=Math.round((c.typed/5)/(seconds/60)),net=Math.round((c.good/5)/(seconds/60));
+ const c=counts(),raw=Math.round((c.typed/5)/(seconds/60)),net=Math.round((c.good/5)/(seconds/60));
  if(!samples.length||samples[samples.length-1].second<Math.ceil(seconds))samples.push({second:Math.ceil(seconds),wpm:net});
  const values=samples.map(point=>point.wpm),peak=values.length?Math.max(...values):net,average=values.length?values.reduce((a,b)=>a+b,0)/values.length:0;
  const variance=values.length?values.reduce((sum,v)=>sum+Math.pow(v-average,2),0)/values.length:0;
