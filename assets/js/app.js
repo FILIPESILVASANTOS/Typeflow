@@ -11,16 +11,37 @@ const QUOTES = [
 "Precisão e consistência constroem velocidade de forma sustentável.",
 "Aprender algo novo exige paciência, curiosidade e prática diária."
 ];
-const SNIPPETS = [
-"const greet = (name) => { return `Olá, ${name}!`; };",
-"function sum(a, b) { return a + b; }",
-"const users = items.filter((item) => item.active);",
-"for (let index = 0; index < 10; index++) { console.log(index); }",
-"interface User { id: number; name: string; active: boolean; }",
-"const response = await fetch('/api/v1/status');",
-"if (isReady && hasPermission) { startService(); }",
-"import React, { useState, useEffect } from 'react';"
-];
+const SNIPPETS = {
+ javascript:[
+  "const greet = (name) => { return `Olá, ${name}!`; };",
+  "function sum(a, b) { return a + b; }",
+  "const users = items.filter((item) => item.active);",
+  "for (let index = 0; index < 10; index++) { console.log(index); }",
+  "const response = await fetch('/api/v1/status');",
+  "if (isReady && hasPermission) { startService(); }"
+ ],
+ typescript:[
+  "interface User { id: number; name: string; active: boolean; }",
+  "type Status = 'pending' | 'active' | 'done';",
+  "function identity<T>(value: T): T { return value; }",
+  "const total: number = items.reduce((sum, item) => sum + item.price, 0);",
+  "async function loadUser(id: number): Promise<User> { return api.get(id); }"
+ ],
+ python:[
+  "def greet(name):\n    return f'Olá, {name}!'",
+  "users = [user for user in records if user.active]",
+  "for index, item in enumerate(items):\n    print(index, item)",
+  "class User:\n    def __init__(self, name):\n        self.name = name",
+  "response = requests.get('/api/v1/status', timeout=10)"
+ ],
+ html:[
+  "<main class=\"container\">\n  <h1>Olá, mundo!</h1>\n</main>",
+  ".card { display: flex; gap: 1rem; border-radius: 12px; }",
+  "<button type=\"button\" aria-label=\"Salvar\">Salvar</button>",
+  "@media (max-width: 768px) { .layout { grid-template-columns: 1fr; } }",
+  "<form action=\"/login\" method=\"post\">\n  <input name=\"email\" type=\"email\">\n</form>"
+ ]
+};
 let mode="time", target="", started=false, finished=false, startAt=0, timerId=null, samples=[], lastSecond=0, correct=0, errors=0, remaining=30, customText="", tabArmed=false;
 const input=$("#typingInput"), display=$("#typingText");
 const pick=(list)=>list[Math.floor(Math.random()*list.length)];
@@ -35,7 +56,7 @@ function makeWords(count){
 function buildTarget(){
  if(mode==="words") return makeWords(Number($("#wordCount").value));
  if(mode==="quote") return pick(QUOTES);
- if(mode==="code") return pick(SNIPPETS);
+ if(mode==="code") return pick(SNIPPETS[$("#codeLanguage").value]||SNIPPETS.javascript);
  if(mode==="custom") return customText || "Cole um texto personalizado para começar.";
  return makeWords(1200);
 }
@@ -146,7 +167,7 @@ function renderHistory(){
 function showToast(message){const node=$("#toast");node.textContent=message;node.classList.add("show");clearTimeout(showToast.timeout);showToast.timeout=setTimeout(()=>node.classList.remove("show"),2300);}
 function setMode(next){
  mode=next;$$(".mode-button").forEach(button=>button.classList.toggle("active",button.dataset.mode===mode));
- $(".time-setting").classList.toggle("hidden",mode!=="time");$(".words-setting").classList.toggle("hidden",mode!=="words");
+ $(".time-setting").classList.toggle("hidden",mode!=="time");$(".words-setting").classList.toggle("hidden",mode!=="words");$(".code-setting").classList.toggle("hidden",mode!=="code");
  $("#customPanel").classList.toggle("hidden",mode!=="custom");
  restart();
 }
@@ -160,7 +181,7 @@ $("#typingArea").addEventListener("click",()=>input.focus());
 $("#restartButton").addEventListener("click",restart);$("#againButton").addEventListener("click",restart);
 $$(".mode-button").forEach(button=>button.addEventListener("click",()=>setMode(button.dataset.mode)));
 $$("[data-launch-mode]").forEach(button=>button.addEventListener("click",()=>{setMode(button.dataset.launchMode);$("#teste").scrollIntoView({behavior:"smooth"});}));
-$("#duration").addEventListener("change",restart);$("#wordCount").addEventListener("change",restart);
+$("#duration").addEventListener("change",restart);$("#wordCount").addEventListener("change",restart);$("#codeLanguage").addEventListener("change",restart);
 $("#punctuation").addEventListener("change",restart);$("#numbers").addEventListener("change",restart);
 $("#applyCustom").addEventListener("click",()=>{
  const value=$("#customText").value.trim();
