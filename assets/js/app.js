@@ -37,7 +37,7 @@ function buildTarget(){
  if(mode==="quote") return pick(QUOTES);
  if(mode==="code") return pick(SNIPPETS);
  if(mode==="custom") return customText || "Cole um texto personalizado para começar.";
- return makeWords(500);
+ return makeWords(1200);
 }
 function renderTarget(){
  display.innerHTML="";
