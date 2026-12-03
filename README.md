@@ -8,7 +8,7 @@ Projeto independente desenvolvido com HTML, CSS e JavaScript puro. Não exige co
 
 - Testes cronometrados de 15, 30, 60, 120 e 300 segundos
 - Exercícios por quantidade de palavras
-- Modos de frases, trechos de código e texto personalizado
+- Modos de frases, trechos de código (JavaScript, TypeScript, Python e HTML/CSS) e texto personalizado
 - WPM líquido e bruto, precisão, consistência e pico de velocidade
 - Identificação das teclas com maior quantidade de erros
 - Gráfico de velocidade ao longo da sessão
