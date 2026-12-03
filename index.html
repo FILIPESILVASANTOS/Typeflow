@@ -14,6 +14,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/style.css">
+<script src="assets/js/typing-engine.js" defer></script>
 <script src="assets/js/app.js" defer></script>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"WebApplication","name":"Typeflow","applicationCategory":"EducationalApplication","operatingSystem":"Any","description":"Teste de digitação online com WPM, precisão, consistência e exercícios de programação.","offers":{"@type":"Offer","price":"0","priceCurrency":"BRL"}}
@@ -42,6 +43,7 @@
   <div class="intro-kicker"><span class="live-dot"></span> SEU ESPAÇO DE TREINO</div>
   <h1>Seu ritmo. Sua <em>evolução.</em></h1>
   <p>Descubra sua velocidade de digitação e transforme cada sessão em progresso.</p>
+  <p class="availability-note">Demonstração para visitantes: resultados e preferências ficam neste navegador; contas e rankings online ainda não estão disponíveis.</p>
  </section>
 
  <section class="workspace" aria-label="Aplicativo de teste de digitação">
@@ -50,13 +52,15 @@
     <button class="mode-button active" type="button" data-mode="time">Tempo</button>
     <button class="mode-button" type="button" data-mode="words">Palavras</button>
     <button class="mode-button" type="button" data-mode="quote">Frases</button>
+    <button class="mode-button" type="button" data-mode="zen">Zen</button>
     <button class="mode-button" type="button" data-mode="code">Código</button>
     <button class="mode-button" type="button" data-mode="custom">Personalizado</button>
    </div>
    <div class="toolbar">
     <label class="toolbar-select time-setting"><span>◷</span><select id="duration" aria-label="Duração do teste"><option value="15">15 s</option><option value="30" selected>30 s</option><option value="60">60 s</option><option value="120">120 s</option><option value="300">5 min</option></select></label>
-    <label class="toolbar-select words-setting hidden"><span>≡</span><select id="wordCount" aria-label="Quantidade de palavras"><option value="10">10 palavras</option><option value="25">25 palavras</option><option value="50" selected>50 palavras</option><option value="100">100 palavras</option></select></label>
-    <label class="toolbar-select code-setting hidden"><span>{ }</span><select id="codeLanguage" aria-label="Linguagem de programação"><option value="javascript">JavaScript</option><option value="typescript">TypeScript</option><option value="python">Python</option><option value="html">HTML / CSS</option></select></label>
+    <label class="toolbar-select words-setting hidden"><span>≡</span><select id="wordCount" aria-label="Quantidade de palavras"><option value="10">10 palavras</option><option value="25">25 palavras</option><option value="50" selected>50 palavras</option><option value="100">100 palavras</option><option value="custom">Personalizada</option></select></label>
+    <label id="customWordSetting" class="toolbar-select hidden"><span>Qtd.</span><input id="customWordCount" type="number" min="1" max="1000" value="150" aria-label="Quantidade personalizada de palavras"></label>
+    <label class="toolbar-select code-setting hidden"><span>{ }</span><select id="codeLanguage" aria-label="Linguagem de programação"><option value="javascript">JavaScript</option><option value="typescript">TypeScript</option><option value="python">Python</option><option value="java">Java</option><option value="php">PHP</option><option value="c">C</option><option value="cpp">C++</option><option value="csharp">C#</option><option value="html">HTML</option><option value="css">CSS</option><option value="sql">SQL</option><option value="bash">Bash</option><option value="powershell">PowerShell</option><option value="json">JSON</option></select></label>
     <label class="check-setting"><input id="punctuation" type="checkbox"><span>Pontuação</span></label>
     <label class="check-setting"><input id="numbers" type="checkbox"><span>Números</span></label>
    </div>

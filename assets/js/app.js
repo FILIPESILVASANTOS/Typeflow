@@ -34,16 +34,55 @@ const SNIPPETS = {
     "class User:\n    def __init__(self, name):\n        self.name = name",
     "response = requests.get('/api/v1/status', timeout=10)"
   ],
+  "java": [
+    "public int sum(int left, int right) { return left + right; }",
+    "List<String> names = users.stream().map(User::name).toList();"
+  ],
+  "php": [
+    "function greet(string $name): string { return \"Olá, {$name}!\"; }",
+    "$activeUsers = array_filter($users, fn($user) => $user['active']);"
+  ],
+  "c": [
+    "int sum(int left, int right) { return left + right; }",
+    "for (int index = 0; index < count; index++) { printf(\"%d\\n\", index); }"
+  ],
+  "cpp": [
+    "auto sum = [](int left, int right) { return left + right; };",
+    "std::vector<int> active; for (const auto& item : items) { active.push_back(item.id); }"
+  ],
+  "csharp": [
+    "public static int Sum(int left, int right) => left + right;",
+    "var activeUsers = users.Where(user => user.IsActive).ToList();"
+  ],
   "html": [
     "<main class=\"container\">\n  <h1>Olá, mundo!</h1>\n</main>",
-    ".card { display: flex; gap: 1rem; border-radius: 12px; }",
     "<button type=\"button\" aria-label=\"Salvar\">Salvar</button>",
-    "@media (max-width: 768px) { .layout { grid-template-columns: 1fr; } }",
     "<form action=\"/login\" method=\"post\">\n  <input name=\"email\" type=\"email\">\n</form>"
+  ],
+  "css": [
+    ".card { display: flex; gap: 1rem; border-radius: 12px; }",
+    "@media (max-width: 768px) { .layout { grid-template-columns: 1fr; } }"
+  ],
+  "sql": [
+    "SELECT name, email FROM users WHERE active = TRUE ORDER BY name;",
+    "UPDATE typing_results SET verified = TRUE WHERE id = $1;"
+  ],
+  "bash": [
+    "for file in *.txt; do printf '%s\\n' \"$file\"; done",
+    "grep -R \"TODO\" ./src --include='*.js'"
+  ],
+  "powershell": [
+    "Get-ChildItem -Filter '*.txt' | ForEach-Object { $_.Name }",
+    "Get-Process | Where-Object { $_.CPU -gt 10 }"
+  ],
+  "json": [
+    "{\"name\":\"Typeflow\",\"active\":true,\"languages\":[\"pt-BR\",\"en\"]}",
+    "{\"result\":{\"wpm\":72,\"accuracy\":98.5},\"verified\":false}"
   ]
 };
-let mode="time", target="", started=false, finished=false, startAt=0, timerId=null, samples=[], lastSecond=0, correct=0, errors=0, remaining=30, customText="", tabArmed=false;
+let mode="time", target="", started=false, finished=false, startAt=0, timerId=null, samples=[], lastSecond=0, sampleCounts={typed:0,correct:0}, remaining=30, customText="", tabArmed=false;
 const input=$("#typingInput"), display=$("#typingText");
+const engine=window.TypeflowEngine;
 const pick=(list)=>list[Math.floor(Math.random()*list.length)];
 const escapeHtml=(value)=>String(value).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&#039;");
 function makeWords(count){
@@ -54,30 +93,29 @@ function makeWords(count){
  return result.join(" ");
 }
 function buildTarget(){
- if(mode==="words") return makeWords(Number($("#wordCount").value));
+ if(mode==="words"){
+  const selected=$("#wordCount").value;
+  const custom=Math.floor(Number($("#customWordCount").value));
+  const count=selected==="custom"?Math.max(1,Math.min(1000,custom||150)):Number(selected);
+  if(selected==="custom")$("#customWordCount").value=String(count);
+  return makeWords(count);
+ }
  if(mode==="quote") return pick(QUOTES);
  if(mode==="code") return pick(SNIPPETS[$("#codeLanguage").value]||SNIPPETS.javascript);
- if(mode==="custom") return customText || "Cole um texto personalizado para começar.";
+ if(mode==="custom") return customText;
+ if(mode==="zen") return makeWords(1200);
  return makeWords(1200);
 }
 function renderTarget(){
  display.innerHTML="";
- [...target].forEach((character,index)=>{const span=document.createElement("span");span.textContent=character;span.dataset.index=String(index);display.appendChild(span);});
+ Array.from(target).forEach((character,index)=>{const span=document.createElement("span");span.textContent=character;span.dataset.index=String(index);display.appendChild(span);});
  updateStartOverlay();
 }
 function updateStartOverlay(){ $("#typingArea").classList.toggle("started",input.value.length>0); }
-function elapsedSeconds(){return started?Math.max(0,(Date.now()-startAt)/1000):0;}
-function counts(){
- const value=input.value;let good=0,bad=0;const weak={};
- for(let i=0;i<value.length;i++){
-  if(value[i]===target[i]) good++;
-  else {bad++;const key=target[i]===" "?"␠":target[i]==="\\n"?"↵":target[i];weak[key]=(weak[key]||0)+1;}
- }
- return {good,bad,weak,typed:value.length,accuracy:value.length?good/value.length*100:100};
-}
+function elapsedSeconds(){return started||finished?Math.max(0,(Date.now()-startAt)/1000):0;}
+function counts(){return engine.count(target,input.value);}
 function wpmStats(){
- const c=counts(),minutes=Math.max(elapsedSeconds()/60,1/600);
- return {raw:Math.round((c.typed/5)/minutes),net:Math.round((c.good/5)/minutes),accuracy:c.accuracy};
+ return engine.rates(counts(),elapsedSeconds());
 }
 function updateMetrics(){
  const c=counts(),w=wpmStats();
@@ -88,50 +126,70 @@ function updateMetrics(){
 }
 function paintInput(){
  const value=input.value;
+ const characters=Array.from(value),targetCharacters=Array.from(target);
  [...display.children].forEach((span,index)=>{
   span.className="";
-  if(index<value.length) span.classList.add(value[index]===target[index]?"correct":"incorrect");
-  if(index===value.length) span.classList.add("current");
+  if(index<characters.length) span.classList.add(characters[index]===targetCharacters[index]?"correct":"incorrect");
+  if(index===characters.length) span.classList.add("current");
  });
  updateStartOverlay();updateMetrics();
 }
 function restart(){
- clearInterval(timerId);timerId=null;started=false;finished=false;tabArmed=false;samples=[];lastSecond=0;remaining=Number($("#duration").value);
- target=buildTarget();input.value="";input.disabled=false;input.maxLength=target.length;
+ clearInterval(timerId);timerId=null;started=false;finished=false;tabArmed=false;samples=[];lastSecond=0;sampleCounts={typed:0,correct:0};remaining=Number($("#duration").value);
+ target=buildTarget();input.value="";input.disabled=mode==="custom"&&!target;input.maxLength=target.length;
  $("#resultPanel").classList.add("hidden");renderTarget();updateMetrics();
- $("#modeHint").textContent=mode==="time"?"O cronômetro começa na primeira tecla":"O teste termina quando o texto for concluído";
- input.focus();
+ $("#modeHint").textContent=mode==="time"?"O cronômetro começa na primeira tecla":mode==="zen"?"Sem cronômetro · esc encerra a sessão":mode==="custom"?"Texto personalizado · fora de rankings":"O teste termina quando o texto for concluído";
+ if(!input.disabled)input.focus();
 }
 function start(){
  if(started||finished)return;
- started=true;startAt=Date.now();lastSecond=0;
- if(mode==="time") timerId=setInterval(tick,100);
+ if(!target)return;
+ started=true;startAt=Date.now();lastSecond=0;sampleCounts={typed:0,correct:0};
+ timerId=setInterval(tick,100);
 }
 function tick(){
  if(!started||finished)return;
  const elapsed=elapsedSeconds();
- remaining=Math.max(0,Number($("#duration").value)-elapsed);
  const currentSecond=Math.floor(elapsed);
  if(currentSecond>lastSecond){
-  const w=wpmStats();samples.push({second:currentSecond,wpm:w.net});lastSecond=currentSecond;
+  const current=counts();
+  recordSample(current,currentSecond-lastSecond);
+  lastSecond=currentSecond;
  }
+ if(mode==="time")remaining=Math.max(0,Number($("#duration").value)-elapsed);
  updateMetrics();
- if(remaining<=0) finish();
+ if(mode==="time"&&remaining<=0) finish();
+ if(mode==="zen"&&input.value.length>=target.length-100)extendZenTarget();
+}
+function recordSample(current,seconds){
+ if(seconds<=0)return;
+ const typed=current.typed-sampleCounts.typed,correct=current.correct-sampleCounts.correct;
+ samples.push({second:lastSecond+seconds,wpm:engine.rates({typed,correct,accuracy:0},seconds).net});
+ sampleCounts={typed:current.typed,correct:current.correct};
+}
+function extendZenTarget(){
+ target+=" "+makeWords(1200);
+ const previousLength=display.childElementCount;
+ Array.from(target).slice(previousLength).forEach((character,index)=>{
+  const span=document.createElement("span");span.textContent=character;span.dataset.index=String(previousLength+index);display.appendChild(span);
+ });
+ input.maxLength=target.length;
 }
 function finish(){
  if(finished)return;
  if(!started){showToast("Digite pelo menos um caractere para concluir o teste.");return;}
  const seconds=Math.max(elapsedSeconds(),0.1);
+ const finalCounts=counts();
+ const tail=seconds-lastSecond;
+ if(tail>0.05)recordSample(finalCounts,tail);
  finished=true;started=false;clearInterval(timerId);timerId=null;input.disabled=true;
- const c=counts(),raw=Math.round((c.typed/5)/(seconds/60)),net=Math.round((c.good/5)/(seconds/60));
- if(!samples.length||samples[samples.length-1].second<Math.ceil(seconds))samples.push({second:Math.ceil(seconds),wpm:net});
- const values=samples.map(point=>point.wpm),peak=values.length?Math.max(...values):net,average=values.length?values.reduce((a,b)=>a+b,0)/values.length:0;
- const variance=values.length?values.reduce((sum,v)=>sum+Math.pow(v-average,2),0)/values.length:0;
- const consistency=average>0?Math.max(0,Math.min(100,Math.round(100-(Math.sqrt(variance)/average*100)))):0;
+ const c=counts(),finalRates=engine.rates(c,seconds),raw=finalRates.raw,net=finalRates.net;
+ const summary=engine.summarize(samples),peak=summary.peak||net,consistency=summary.consistency;
  $("#resultWpm").textContent=String(net);$("#resultAccuracy").textContent=Math.round(c.accuracy)+"%";$("#resultConsistency").textContent=consistency+"%";$("#resultPeak").textContent=String(peak);
- $("#resultCorrect").textContent=String(c.good);$("#resultErrors").textContent=String(c.bad);$("#resultChars").textContent=String(c.typed);$("#resultTime").textContent=seconds.toFixed(1)+" s";$("#resultRaw").textContent=String(raw);
- renderWeakKeys(c.weak);$("#resultPanel").classList.remove("hidden");drawChart();saveResult({date:new Date().toISOString(),mode,wpm:net,raw,accuracy:Math.round(c.accuracy),consistency,peak,correct:c.good,errors:c.bad,chars:c.typed,seconds:Number(seconds.toFixed(1))});
- $("#resultPanel").scrollIntoView({behavior:"smooth",block:"nearest"});renderHistory();
+ $("#resultCorrect").textContent=String(c.correct);$("#resultErrors").textContent=String(c.errors);$("#resultChars").textContent=String(c.typed);$("#resultTime").textContent=seconds.toFixed(1)+" s";$("#resultRaw").textContent=String(raw);
+ renderWeakKeys(c.weak);$("#resultPanel").classList.remove("hidden");drawChart();saveResult({date:new Date().toISOString(),mode,wpm:net,raw,accuracy:Math.round(c.accuracy),consistency,peak,correct:c.correct,errors:c.errors,chars:c.typed,seconds:Number(seconds.toFixed(1))});
+ const scrollBehavior=window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth";
+ $("#resultPanel").scrollIntoView({behavior:scrollBehavior,block:"nearest"});renderHistory();
 }
 function renderWeakKeys(weak){
  const list=Object.entries(weak).sort((a,b)=>b[1]-a[1]).slice(0,8);
@@ -151,7 +209,12 @@ function drawChart(){
   points.forEach(p=>{ctx.beginPath();ctx.arc(p.x,p.y,3,0,Math.PI*2);ctx.fillStyle=color;ctx.fill();});
  }
 }
-function getHistory(){try{const val=JSON.parse(localStorage.getItem("typeflow-history")||"[]");return Array.isArray(val)?val:[];}catch{return[];}}
+function getHistory(){
+ try{
+  const val=JSON.parse(localStorage.getItem("typeflow-history")||"[]");
+  return Array.isArray(val)?val.filter((entry)=>entry&&typeof entry==="object"&&Number.isFinite(Number(entry.wpm))&&Number.isFinite(Number(entry.accuracy))&&typeof entry.date==="string").slice(0,100):[];
+ }catch{return[];}
+}
 function saveResult(entry){const list=getHistory();list.unshift(entry);try{localStorage.setItem("typeflow-history",JSON.stringify(list.slice(0,100)));}catch{showToast("Não foi possível salvar o histórico neste navegador.");}}
 function renderHistory(){
  const list=getHistory(),summary=$("#historySummary"),container=$("#historyList");
@@ -160,27 +223,35 @@ function renderHistory(){
  if(!list.length){container.innerHTML='<div class="empty-history">Faça seu primeiro teste para começar a construir seu histórico.</div>';return;}
  container.innerHTML=list.slice(0,12).map(item=>{
   const date=new Date(item.date).toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"});
-  return '<div class="history-row"><div><strong>'+item.wpm+' WPM</strong><small>'+date+'</small></div><div><strong>'+item.accuracy+'%</strong><small>Precisão</small></div><div><strong>'+item.consistency+'%</strong><small>Consistência</small></div><div><strong>'+item.mode+'</strong><small>Modo</small></div><div><strong>'+item.seconds+' s</strong><small>Duração</small></div></div>';
+  return '<div class="history-row"><div><strong>'+escapeHtml(item.wpm)+' WPM</strong><small>'+escapeHtml(date)+'</small></div><div><strong>'+escapeHtml(item.accuracy)+'%</strong><small>Precisão</small></div><div><strong>'+escapeHtml(item.consistency||0)+'%</strong><small>Consistência</small></div><div><strong>'+escapeHtml(item.mode||"")+'</strong><small>Modo</small></div><div><strong>'+escapeHtml(item.seconds||0)+' s</strong><small>Duração</small></div></div>';
  }).join("");
 }
 function showToast(message){const node=$("#toast");node.textContent=message;node.classList.add("show");clearTimeout(showToast.timeout);showToast.timeout=setTimeout(()=>node.classList.remove("show"),2300);}
 function setMode(next){
  mode=next;$$(".mode-button").forEach(button=>button.classList.toggle("active",button.dataset.mode===mode));
  $(".time-setting").classList.toggle("hidden",mode!=="time");$(".words-setting").classList.toggle("hidden",mode!=="words");$(".code-setting").classList.toggle("hidden",mode!=="code");
+ $("#customWordSetting").classList.toggle("hidden",mode!=="words"||$("#wordCount").value!=="custom");
  $("#customPanel").classList.toggle("hidden",mode!=="custom");
  restart();
 }
 input.addEventListener("input",()=>{
  if(finished)return;
- if(input.value.length&&!started)start();
+ if(Array.from(input.value).length&&!started)start();
  paintInput();
- if(input.value.length>=target.length)finish();
+ if(mode==="zen"&&input.value.length>=target.length-100)extendZenTarget();
+ if(mode!=="zen"&&Array.from(input.value).length>=Array.from(target).length)finish();
+});
+input.addEventListener("paste",(event)=>{
+ if(mode!=="custom"){event.preventDefault();showToast("Cole textos somente no modo Personalizado.");}
+});
+input.addEventListener("beforeinput",(event)=>{
+ if(mode!=="custom"&&event.inputType==="insertFromPaste")event.preventDefault();
 });
 $("#typingArea").addEventListener("click",()=>input.focus());
 $("#restartButton").addEventListener("click",restart);$("#againButton").addEventListener("click",restart);
 $$(".mode-button").forEach(button=>button.addEventListener("click",()=>setMode(button.dataset.mode)));
-$$("[data-launch-mode]").forEach(button=>button.addEventListener("click",()=>{setMode(button.dataset.launchMode);$("#teste").scrollIntoView({behavior:"smooth"});}));
-$("#duration").addEventListener("change",restart);$("#wordCount").addEventListener("change",restart);$("#codeLanguage").addEventListener("change",restart);
+$$("[data-launch-mode]").forEach(button=>button.addEventListener("click",()=>{setMode(button.dataset.launchMode);const behavior=window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth";$("#teste").scrollIntoView({behavior});}));
+$("#duration").addEventListener("change",restart);$("#wordCount").addEventListener("change",()=>{setMode(mode);});$("#customWordCount").addEventListener("change",restart);$("#codeLanguage").addEventListener("change",restart);
 $("#punctuation").addEventListener("change",restart);$("#numbers").addEventListener("change",restart);
 $("#applyCustom").addEventListener("click",()=>{
  const value=$("#customText").value.trim();
