@@ -1,41 +1,47 @@
 # Typeflow
 
-A clean, responsive typing speed test built with vanilla HTML, CSS and JavaScript.
+**Typeflow** é um aplicativo gratuito de treino de digitação, com foco em velocidade, precisão e prática de código.
 
-**Live app:** https://filipesilvasantos.github.io/Typeflow/
+Projeto independente desenvolvido com HTML, CSS e JavaScript puro. Não exige conta, backend ou envio do texto digitado para um servidor.
 
-## Features
+## Recursos
 
-- Live words-per-minute (WPM), accuracy, timer and character feedback
-- Time, word-count, Zen and custom-text modes
-- Optional punctuation and numbers
-- Light and dark themes
-- Results with WPM chart and raw WPM
-- Local session history using browser localStorage
-- Responsive layout for desktop and mobile
-- No account, backend or external service required
+- Testes cronometrados de 15, 30, 60, 120 e 300 segundos
+- Exercícios por quantidade de palavras
+- Modos de frases, trechos de código e texto personalizado
+- WPM líquido e bruto, precisão, consistência e pico de velocidade
+- Identificação das teclas com maior quantidade de erros
+- Gráfico de velocidade ao longo da sessão
+- Histórico local das sessões
+- Temas Noite, Claro, Oceano e Sakura
+- Layout responsivo para desktop e celular
 
-## Run locally
+## Executar localmente
 
-Clone the repository and open `index.html` in your browser. For a local development server, use the VS Code Live Server extension or run:
+Clone o repositório e abra `index.html` no navegador. Para usar um servidor local, execute:
 
 ```powershell
 python -m http.server 5500
 ```
 
-Then visit http://localhost:5500.
+Depois acesse http://localhost:5500.
 
-## Publish with GitHub Pages
+## Publicação de teste
 
-1. Open **Settings → Pages** in this repository.
-2. Under **Build and deployment**, choose **Deploy from a branch**.
-3. Select branch **main** and folder **/(root)**.
-4. Save and wait for the deployment to finish.
+O projeto pode ser visualizado pelo GitHub Pages enquanto estiver em desenvolvimento:
 
-## Privacy
+https://filipesilvasantos.github.io/Typeflow/
 
-Test text and session history stay in the browser's local storage. Typeflow does not send typing content to a server.
+O GitHub é o ambiente de desenvolvimento e demonstração desta versão. A implantação comercial e a eventual monetização serão avaliadas posteriormente em domínio próprio e hospedagem adequada.
 
-## Built with
+## Privacidade
 
-HTML5 · CSS3 · Vanilla JavaScript
+O texto digitado e o histórico ficam no armazenamento local do navegador (`localStorage`). O Typeflow não envia o conteúdo dos exercícios para um servidor. Os dados ficam restritos ao navegador e dispositivo utilizados.
+
+## Tecnologias
+
+HTML5 · CSS3 · JavaScript · Canvas API · localStorage
+
+## Licença
+
+A licença ainda não foi definida.
