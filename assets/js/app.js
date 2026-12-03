@@ -12,35 +12,35 @@ const QUOTES = [
 "Aprender algo novo exige paciência, curiosidade e prática diária."
 ];
 const SNIPPETS = {
- javascript:[
-  "const greet = (name) => { return `Olá, ${name}!`; };",
-  "function sum(a, b) { return a + b; }",
-  "const users = items.filter((item) => item.active);",
-  "for (let index = 0; index < 10; index++) { console.log(index); }",
-  "const response = await fetch('/api/v1/status');",
-  "if (isReady && hasPermission) { startService(); }"
- ],
- typescript:[
-  "interface User { id: number; name: string; active: boolean; }",
-  "type Status = 'pending' | 'active' | 'done';",
-  "function identity<T>(value: T): T { return value; }",
-  "const total: number = items.reduce((sum, item) => sum + item.price, 0);",
-  "async function loadUser(id: number): Promise<User> { return api.get(id); }"
- ],
- python:[
-  "def greet(name):\n    return f'Olá, {name}!'",
-  "users = [user for user in records if user.active]",
-  "for index, item in enumerate(items):\n    print(index, item)",
-  "class User:\n    def __init__(self, name):\n        self.name = name",
-  "response = requests.get('/api/v1/status', timeout=10)"
- ],
- html:[
-  "<main class=\"container\">\n  <h1>Olá, mundo!</h1>\n</main>",
-  ".card { display: flex; gap: 1rem; border-radius: 12px; }",
-  "<button type=\"button\" aria-label=\"Salvar\">Salvar</button>",
-  "@media (max-width: 768px) { .layout { grid-template-columns: 1fr; } }",
-  "<form action=\"/login\" method=\"post\">\n  <input name=\"email\" type=\"email\">\n</form>"
- ]
+  "javascript": [
+    "const greet = (name) => { return `Olá, ${name}!`; };",
+    "function sum(a, b) { return a + b; }",
+    "const users = items.filter((item) => item.active);",
+    "for (let index = 0; index < 10; index++) { console.log(index); }",
+    "const response = await fetch('/api/v1/status');",
+    "if (isReady && hasPermission) { startService(); }"
+  ],
+  "typescript": [
+    "interface User { id: number; name: string; active: boolean; }",
+    "type Status = 'pending' | 'active' | 'done';",
+    "function identity<T>(value: T): T { return value; }",
+    "const total: number = items.reduce((sum, item) => sum + item.price, 0);",
+    "async function loadUser(id: number): Promise<User> { return api.get(id); }"
+  ],
+  "python": [
+    "def greet(name):\n    return f'Olá, {name}!'",
+    "users = [user for user in records if user.active]",
+    "for index, item in enumerate(items):\n    print(index, item)",
+    "class User:\n    def __init__(self, name):\n        self.name = name",
+    "response = requests.get('/api/v1/status', timeout=10)"
+  ],
+  "html": [
+    "<main class=\"container\">\n  <h1>Olá, mundo!</h1>\n</main>",
+    ".card { display: flex; gap: 1rem; border-radius: 12px; }",
+    "<button type=\"button\" aria-label=\"Salvar\">Salvar</button>",
+    "@media (max-width: 768px) { .layout { grid-template-columns: 1fr; } }",
+    "<form action=\"/login\" method=\"post\">\n  <input name=\"email\" type=\"email\">\n</form>"
+  ]
 };
 let mode="time", target="", started=false, finished=false, startAt=0, timerId=null, samples=[], lastSecond=0, correct=0, errors=0, remaining=30, customText="", tabArmed=false;
 const input=$("#typingInput"), display=$("#typingText");
@@ -71,8 +71,7 @@ function counts(){
  const value=input.value;let good=0,bad=0;const weak={};
  for(let i=0;i<value.length;i++){
   if(value[i]===target[i]) good++;
-  else {bad++;const key=target[i]===" "?"␠":target[i]==="
-"?"↵":target[i];weak[key]=(weak[key]||0)+1;}
+  else {bad++;const key=target[i]===" "?"␠":target[i]==="\\n"?"↵":target[i];weak[key]=(weak[key]||0)+1;}
  }
  return {good,bad,weak,typed:value.length,accuracy:value.length?good/value.length*100:100};
 }
